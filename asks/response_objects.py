@@ -43,7 +43,7 @@ class BaseResponse:
         """
         Raise BadStatus if one occurred.
         """
-        if 400 <= self.status_code < 500:
+        if 400 < self.status_code < 500:
             raise BadStatus(
                 "{} Client Error: {} for url: {}".format(
                     self.status_code, self.reason_phrase, self.url
