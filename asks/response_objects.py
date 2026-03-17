@@ -35,30 +35,9 @@ class BaseResponse:
         self.headers = headers
         self.body = body
         self.method = method
-        self.url = url
+        self.urls = url
         self.history = []
         self.cookies = []
-
-    def raise_for_status(self):
-        """
-        Raise BadStatus if one occurred.
-        """
-        if 400 <= self.status_code < 500:
-            raise BadStatus(
-                "{} Client Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
-        elif 500 <= self.status_code < 600:
-            raise BadStatus(
-                "{} Server Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
 
     def __repr__(self):
         return "<{} {} {}>".format(
@@ -86,9 +65,6 @@ class BaseResponse:
                 return self.body.decode(encoding, errors="replace")
             else:
                 return self.body
-
-    async def __aenter__(self):
-        return self
 
     async def __aexit__(self, *exc_info):
         ...
