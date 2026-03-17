@@ -43,22 +43,8 @@ class BaseResponse:
         """
         Raise BadStatus if one occurred.
         """
-        if 400 <= self.status_code < 500:
-            raise BadStatus(
-                "{} Client Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
-        elif 500 <= self.status_code < 600:
-            raise BadStatus(
-                "{} Server Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
+        if 400 <= self.status_code < 600:
+            raise BadStatus(self.status_code, self.reason_phrase)
 
     def __repr__(self):
         return "<{} {} {}>".format(
