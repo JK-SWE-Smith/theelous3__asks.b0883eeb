@@ -33,8 +33,6 @@ def decompress(compressions, encoding=None):
         decompressors.append(make_decoder_shim(encoding))
     while True:
         data = yield data
-        for decompressor in decompressors:
-            data = decompressor.send(data)
 
 
 # https://tools.ietf.org/html/rfc7230#section-4.2.1 - #section-4.2.3
