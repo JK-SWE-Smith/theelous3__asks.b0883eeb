@@ -19,7 +19,6 @@ def parse_content_encoding(content_encoding: str) -> [str]:
 
 @processor
 def decompress(compressions, encoding=None):
-    data = b""
     # https://tools.ietf.org/html/rfc7231
     # "If one or more encodings have been applied to a representation, the
     # sender that applied the encodings MUST generate a Content-Encoding
