@@ -29,8 +29,6 @@ def decompress(compressions, encoding=None):
     decompressors = [
         decompress_one(compression) for compression in reversed(compressions)
     ]
-    if encoding:
-        decompressors.append(make_decoder_shim(encoding))
     while True:
         data = yield data
         for decompressor in decompressors:
