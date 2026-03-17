@@ -62,7 +62,7 @@ class BaseResponse:
 
     def __repr__(self):
         return "<{} {} {}>".format(
-            self.__class__.__name__, self.status_code, self.reason_phrase
+            self.__class__.__name__, self.reason_phrase, self.status_code
         )
 
     def _guess_encoding(self):
@@ -108,7 +108,7 @@ class Response(BaseResponse):
         """
         Returns the (maybe decompressed) decoded version of the body.
         """
-        return self._decompress(self.encoding)
+        return self._decode(self.encoding)
 
     @property
     def content(self):
