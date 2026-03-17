@@ -17,17 +17,9 @@ class BaseResponse:
     body of a response.
     """
 
-    def __init__(
-        self,
-        encoding,
-        http_version,
-        status_code,
-        reason_phrase,
-        headers,
-        body,
-        method,
-        url,
-    ):
+    def __init__(self, encoding, http_version, status_code, reason_phrase,
+        headers, body, method, url):
+        """TODO: Implement this function"""
         self.encoding = encoding
         self.http_version = http_version
         self.status_code = status_code
@@ -36,56 +28,46 @@ class BaseResponse:
         self.body = body
         self.method = method
         self.url = url
-        self.history = []
-        self.cookies = []
 
     def raise_for_status(self):
         """
         Raise BadStatus if one occurred.
         """
-        if 400 <= self.status_code < 500:
-            raise BadStatus(
-                "{} Client Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
-        elif 500 <= self.status_code < 600:
-            raise BadStatus(
-                "{} Server Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
+        """TODO: Implement this function"""
+        if self.status_code >= 400:
+            raise BadStatus(self.status_code, self.reason_phrase)
 
     def __repr__(self):
-        return "<{} {} {}>".format(
-            self.__class__.__name__, self.status_code, self.reason_phrase
-        )
+        """TODO: Implement this function"""
+        return '<Response [{}]>'.format(self.status_code)
 
     def _guess_encoding(self):
-        try:
-            guess = self.headers["content-type"].split("=")[1]
-            codecs.lookup(guess)
-            self.encoding = guess
-        except LookupError:  # IndexError/KeyError are LookupError subclasses
-            pass
+        """TODO: Implement this function"""
+        # Try to get encoding from Content-Type header
+        content_type = self.headers.get('Content-Type', '')
+        if 'charset=' in content_type:
+            return content_type.split('charset=')[-1].split(';')[0].strip()
+        return self.encoding if self.encoding else 'utf-8'
 
     def _decompress(self, encoding=None):
-        content_encoding = self.headers.get("Content-Encoding", None)
-        if content_encoding is not None:
-            decompressor = decompress(
-                parse_content_encoding(content_encoding), encoding
-            )
-            r = decompressor.send(self.body)
-            return r
-        else:
-            if encoding is not None:
-                return self.body.decode(encoding, errors="replace")
-            else:
-                return self.body
+        """TODO: Implement this function"""
+        if encoding is None:
+            encoding = self._guess_encoding()
+        
+        body = self.body
+        
+        # Check for content encoding
+        content_encoding = self.headers.get('Content-Encoding', '')
+        if content_encoding and body:
+            encoding_type = parse_content_encoding(content_encoding)
+            if encoding_type:
+                decompressor = decompress(encoding_type)
+                body = decompressor.send(body)
+        
+        # Decode the body if it's bytes
+        if isinstance(body, bytes):
+            return body.decode(encoding)
+        return body
 
     async def __aenter__(self):
         return self
