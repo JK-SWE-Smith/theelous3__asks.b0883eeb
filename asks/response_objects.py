@@ -35,7 +35,7 @@ class BaseResponse:
         self.headers = headers
         self.body = body
         self.method = method
-        self.url = url
+        self.urls = url
         self.history = []
         self.cookies = []
 
