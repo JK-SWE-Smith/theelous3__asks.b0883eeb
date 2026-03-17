@@ -51,14 +51,6 @@ class BaseResponse:
                 self,
                 self.status_code,
             )
-        elif 500 <= self.status_code < 600:
-            raise BadStatus(
-                "{} Server Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
 
     def __repr__(self):
         return "<{} {} {}>".format(
