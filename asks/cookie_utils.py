@@ -18,11 +18,7 @@ class CookieTracker:
         return self._check_cookies(netloc + path)
 
     def _store_cookies(self, response_obj):
-        for cookie in response_obj.cookies:
-            try:
-                self.domain_dict[cookie.host.lstrip()].append(cookie)
-            except KeyError:
-                self.domain_dict[cookie.host.lstrip()] = [cookie]
+        pass
 
     def _check_cookies(self, endpoint):
         relevant_domains = []
@@ -52,14 +48,11 @@ def parse_cookies(response, host):
     cookie_pie = []
     try:
         for cookie in response.headers["set-cookie"]:
-            cookie_jar = {}
-            name_val, *rest = cookie.split(";")
             name, value = name_val.split("=", 1)
             cookie_jar["name"] = name.strip()
             cookie_jar["value"] = value
             for item in rest:
                 try:
-                    name, value = item.split("=")
                     if value.startswith("."):
                         value = value[1:]
                     cookie_jar[name.lower().lstrip()] = value
