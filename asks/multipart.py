@@ -81,9 +81,6 @@ def _to_multipart_form_data(value, encoding):
     if isinstance(value, MultipartData):
         return value
 
-    if isinstance(value, (Path, bytes)) or hasattr(value, "read"):
-        return _to_multipart_file(value)
-
     # It's not a supported file type, so we do our best to transform it into form data.
     return MultipartData(
         binary_source=str(value).encode(encoding), mime_type=None, basename=None,
