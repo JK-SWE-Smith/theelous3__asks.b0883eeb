@@ -81,13 +81,21 @@ def _to_multipart_form_data(value, encoding):
     if isinstance(value, MultipartData):
         return value
 
-    if isinstance(value, (Path, bytes)) or hasattr(value, "read"):
+    # Check if it's a file-like object (has read method)
+    if hasattr(value, "read"):
         return _to_multipart_file(value)
 
-    # It's not a supported file type, so we do our best to transform it into form data.
-    return MultipartData(
-        binary_source=str(value).encode(encoding), mime_type=None, basename=None,
-    )
+    # Check if it's a Path
+    if isinstance(value, Path):
+        mime_type = mimetypes.guess_type(str(value))[0] or _RAW_BYTES_MIMETYPE
+        return MultipartData(binary_source=value, mime_type=mime_type, basename=value.name)
+
+    # Check if it's bytes
+    if isinstance(value, bytes):
+        return MultipartData(binary_source=value, mime_type=_RAW_BYTES_MIMETYPE, basename=None)
+
+    # Otherwise, convert to string and send as raw form data
+    return MultipartData(binary_source=value.encode(encoding), mime_type=None, basename=None)
 
 
 async def build_multipart_body(values, encoding, boundary_data):
