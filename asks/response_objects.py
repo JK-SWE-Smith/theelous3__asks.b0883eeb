@@ -108,7 +108,7 @@ class Response(BaseResponse):
         """
         Returns the (maybe decompressed) decoded version of the body.
         """
-        return self._decompress(self.encoding)
+        return self._decode(self.encoding)
 
     @property
     def content(self):
