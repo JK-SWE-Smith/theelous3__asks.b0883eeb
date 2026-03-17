@@ -53,15 +53,32 @@ def _to_multipart_file(value):
     Returns:
         MultipartData: An object describing a multipart/form-data file field.
     """
+    if isinstance(value, Path):
+        mime_type, _ = mimetypes.guess_type(str(value))
+        if mime_type is None:
+            mime_type = _RAW_BYTES_MIMETYPE
+        return MultipartData(
+            binary_source=value,
+            mime_type=mime_type,
+            basename=value.name,
+        )
 
-    basename = Path(value.name).name if hasattr(value, "name") else None
-    mime_type = (
-        mimetypes.guess_type(basename)[0]
-        if basename is not None
-        else _RAW_BYTES_MIMETYPE
+    if isinstance(value, bytes):
+        return MultipartData(
+            binary_source=value,
+            mime_type=_RAW_BYTES_MIMETYPE,
+            basename=None,
+        )
+
+    # Handle file-like objects (BinaryIO, AsyncFile, or any object with a read method)
+    # Try to get basename from the name attribute if available
+    basename = getattr(value, "name", None)
+
+    return MultipartData(
+        binary_source=value,
+        mime_type=_RAW_BYTES_MIMETYPE,
+        basename=basename,
     )
-
-    return MultipartData(binary_source=value, mime_type=mime_type, basename=basename,)
 
 
 def _to_multipart_form_data(value, encoding):
@@ -81,13 +98,21 @@ def _to_multipart_form_data(value, encoding):
     if isinstance(value, MultipartData):
         return value
 
-    if isinstance(value, (Path, bytes)) or hasattr(value, "read"):
+    # Check if it's a file-like object (has read method)
+    if hasattr(value, "read"):
         return _to_multipart_file(value)
 
-    # It's not a supported file type, so we do our best to transform it into form data.
-    return MultipartData(
-        binary_source=str(value).encode(encoding), mime_type=None, basename=None,
-    )
+    # Check if it's a Path
+    if isinstance(value, Path):
+        mime_type = mimetypes.guess_type(str(value))[0] or _RAW_BYTES_MIMETYPE
+        return MultipartData(binary_source=value, mime_type=mime_type, basename=value.name)
+
+    # Check if it's bytes
+    if isinstance(value, bytes):
+        return MultipartData(binary_source=value, mime_type=_RAW_BYTES_MIMETYPE, basename=None)
+
+    # Otherwise, convert to string and send as raw form data
+    return MultipartData(binary_source=value.encode(encoding), mime_type=None, basename=None)
 
 
 async def build_multipart_body(values, encoding, boundary_data):
