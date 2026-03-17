@@ -87,49 +87,38 @@ class RequestProcessor:
     """
 
     def __init__(self, session, method, uri, port, **kwargs):
-        # These are kwargsable attribs.
-        self.session = session
-        self.method = method.upper()
-        self.uri = uri
-        self.port = port
-        self.auth = None
-        self.auth_off_domain = None
-        self.body = None
-        self.data = None
-        self.params = None
-        self.headers = None
-        self.encoding = None
-        self.json = None
-        self.files = None
-        self.multipart = None
-        self.cookies = {}
-        self.callback = None
-        self.stream = None
-        self.timeout = None
-        self.max_redirects = 20
-        self.follow_redirects = True
-        self.sock = None
-        self.persist_cookies = None
-        self.mimetype = None
-
-        # IS THIS SUCH A SIN? Maybe. Hacky at best but hey.
-        # All of the above instance vars are valid args/kwargs.
-        self.__dict__.update(kwargs)
-
-        # These are unkwargsable, and set by the code.
-        self.history_objects = []
-        self.scheme = None
-        self.host = None
-        self.path = None
-        self.query = None
-        self.uri_parameters = None
-        self.target_netloc = None
-        self.req_url = None
-
-        self.initial_scheme = None
-        self.initial_netloc = None
-
-        self.streaming = False
+            """TODO: Implement this function"""
+            self.session = session
+            self.method = method
+            self.uri = uri
+            self.port = port
+        
+            # From kwargs with defaults
+            self.auth = kwargs.get('auth')
+            self.data = kwargs.get('data')
+            self.params = kwargs.get('params')
+            self.headers = kwargs.get('headers')
+            self.encoding = kwargs.get('encoding', 'utf-8')
+            self.json = kwargs.get('json')
+            self.files = kwargs.get('files')
+            self.multipart = kwargs.get('multipart')
+            self.cookies = kwargs.get('cookies', {})
+            self.callback = kwargs.get('callback')
+            self.stream = kwargs.get('stream', False)
+            self.timeout = kwargs.get('timeout')
+            self.max_redirects = kwargs.get('max_redirects', 30)
+            self.follow_redirects = kwargs.get('follow_redirects', True)
+            self.persist_cookies = kwargs.get('persist_cookies')
+            self.sock = kwargs.get('sock')
+            self.auth_off_domain = kwargs.get('auth_off_domain', True)
+        
+            # Internal state variables
+            self.streaming = False
+            self.history_objects = []
+            self.body = ""
+            self.initial_scheme = None
+            self.initial_netloc = None
+            self.req_url = None
 
     async def make_request(self, redirect=False):
         """
