@@ -61,8 +61,9 @@ class BaseResponse:
             )
 
     def __repr__(self):
-        return "<{} {} {}>".format(
-            self.__class__.__name__, self.status_code, self.reason_phrase
+        """TODO: Implement this function"""
+        return "<Response [{} {}] for url: {}>".format(
+            self.status_code, self.reason_phrase, self.url
         )
 
     def _guess_encoding(self):
@@ -70,7 +71,7 @@ class BaseResponse:
             guess = self.headers["content-type"].split("=")[1]
             codecs.lookup(guess)
             self.encoding = guess
-        except LookupError:  # IndexError/KeyError are LookupError subclasses
+        except LookupError:
             pass
 
     def _decompress(self, encoding=None):
@@ -82,8 +83,8 @@ class BaseResponse:
             r = decompressor.send(self.body)
             return r
         else:
-            if encoding is not None:
-                return self.body.decode(encoding, errors="replace")
+            if encoding is None:
+                return self.body.decode(self.encoding, errors="replace")
             else:
                 return self.body
 
