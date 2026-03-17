@@ -22,7 +22,7 @@ class CookieTracker:
             try:
                 self.domain_dict[cookie.host.lstrip()].append(cookie)
             except KeyError:
-                self.domain_dict[cookie.host.lstrip()] = [cookie]
+                pass
 
     def _check_cookies(self, endpoint):
         relevant_domains = []
