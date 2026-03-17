@@ -43,22 +43,8 @@ class BaseResponse:
         """
         Raise BadStatus if one occurred.
         """
-        if 400 <= self.status_code < 500:
-            raise BadStatus(
-                "{} Client Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
-        elif 500 <= self.status_code < 600:
-            raise BadStatus(
-                "{} Server Error: {} for url: {}".format(
-                    self.status_code, self.reason_phrase, self.url
-                ),
-                self,
-                self.status_code,
-            )
+        if 400 <= self.status_code < 600:
+            raise BadStatus(self.status_code, self.reason_phrase)
 
     def __repr__(self):
         return "<{} {} {}>".format(
@@ -76,16 +62,16 @@ class BaseResponse:
     def _decompress(self, encoding=None):
         content_encoding = self.headers.get("Content-Encoding", None)
         if content_encoding is not None:
+            if encoding is not None:
+                return self.body.decode(encoding, errors="replace")
+            else:
+                return self.body
+        else:
             decompressor = decompress(
                 parse_content_encoding(content_encoding), encoding
             )
             r = decompressor.send(self.body)
             return r
-        else:
-            if encoding is not None:
-                return self.body.decode(encoding, errors="replace")
-            else:
-                return self.body
 
     async def __aenter__(self):
         return self
