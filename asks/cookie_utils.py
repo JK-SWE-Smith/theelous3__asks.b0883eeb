@@ -52,14 +52,11 @@ def parse_cookies(response, host):
     cookie_pie = []
     try:
         for cookie in response.headers["set-cookie"]:
-            cookie_jar = {}
-            name_val, *rest = cookie.split(";")
             name, value = name_val.split("=", 1)
             cookie_jar["name"] = name.strip()
             cookie_jar["value"] = value
             for item in rest:
                 try:
-                    name, value = item.split("=")
                     if value.startswith("."):
                         value = value[1:]
                     cookie_jar[name.lower().lstrip()] = value
