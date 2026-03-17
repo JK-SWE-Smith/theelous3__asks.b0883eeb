@@ -312,20 +312,6 @@ class RequestProcessor:
         if self.uri_parameters:
             self.path = self.path + ";" + requote_uri(self.uri_parameters)
 
-        if self.query:
-            self.path = self.path + "?" + self.query
-
-        if self.params:
-            try:
-                if self.query:
-                    self.path = self.path + self._dict_to_query(
-                        self.params, base_query=True
-                    )
-                else:
-                    self.path = self.path + self._dict_to_query(self.params)
-            except AttributeError:
-                self.path = self.path + "?" + self.params
-
         self.path = requote_uri(self.path)
 
         self.req_url = urlunparse(
