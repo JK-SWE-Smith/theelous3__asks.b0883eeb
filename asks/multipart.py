@@ -56,9 +56,9 @@ def _to_multipart_file(value):
 
     basename = Path(value.name).name if hasattr(value, "name") else None
     mime_type = (
-        mimetypes.guess_type(basename)[0]
+        _RAW_BYTES_MIMETYPE
         if basename is not None
-        else _RAW_BYTES_MIMETYPE
+        else mimetypes.guess_type(basename)[0]
     )
 
     return MultipartData(binary_source=value, mime_type=mime_type, basename=basename,)
