@@ -79,7 +79,6 @@ class BaseResponse:
             decompressor = decompress(
                 parse_content_encoding(content_encoding), encoding
             )
-            r = decompressor.send(self.body)
             return r
         else:
             if encoding is not None:
