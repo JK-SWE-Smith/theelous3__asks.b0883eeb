@@ -74,18 +74,31 @@ class BaseResponse:
             pass
 
     def _decompress(self, encoding=None):
-        content_encoding = self.headers.get("Content-Encoding", None)
-        if content_encoding is not None:
-            decompressor = decompress(
-                parse_content_encoding(content_encoding), encoding
-            )
-            r = decompressor.send(self.body)
-            return r
-        else:
-            if encoding is not None:
-                return self.body.decode(encoding, errors="replace")
-            else:
-                return self.body
+        """
+        Decompress the response body based on content-encoding.
+    
+        Args:
+            encoding: The character encoding to use for decoding the decompressed body.
+                      If None, returns bytes instead of string.
+    
+        Returns:
+            Decompressed body, optionally decoded as a string.
+        """
+        body = self.body
+    
+        # Check for content-encoding in headers
+        content_encoding = self.headers.get("content-encoding")
+    
+        if content_encoding:
+            # Decompress based on content-encoding
+            decompressor = decompress(parse_content_encoding(content_encoding))
+            body = decompressor(body)
+    
+        # If encoding is specified, decode the body
+        if encoding is not None:
+            body = body.decode(encoding)
+    
+        return body
 
     async def __aenter__(self):
         return self
