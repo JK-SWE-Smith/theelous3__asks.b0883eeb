@@ -66,12 +66,31 @@ class BaseResponse:
         )
 
     def _guess_encoding(self):
-        try:
-            guess = self.headers["content-type"].split("=")[1]
-            codecs.lookup(guess)
-            self.encoding = guess
-        except LookupError:  # IndexError/KeyError are LookupError subclasses
-            pass
+        """Guess the encoding of the response body from headers or content."""
+        # First, try to get encoding from Content-Type header
+        content_type = self.headers.get("Content-Type", "")
+    
+        # Parse charset from Content-Type header
+        if content_type:
+            content_type_lower = content_type.lower()
+            if "charset=" in content_type_lower:
+                # Extract charset value, handling quotes and potential additional params
+                charset_part = content_type_lower.split("charset=")[-1].strip()
+                charset = charset_part.split(";")[0].strip().strip('"').strip("'")
+                if charset:
+                    return charset
+    
+        # Try to detect encoding from body BOM (Byte Order Mark)
+        if self.body:
+            if self.body.startswith(b'\xef\xbb\xbf'):
+                return 'utf-8'
+            elif self.body.startswith(b'\xff\xfe'):
+                return 'utf-16-le'
+            elif self.body.startswith(b'\xfe\xff'):
+                return 'utf-16-be'
+    
+        # Default to utf-8 as it's the most common encoding for modern web content
+        return 'utf-8'
 
     def _decompress(self, encoding=None):
         content_encoding = self.headers.get("Content-Encoding", None)
@@ -79,7 +98,6 @@ class BaseResponse:
             decompressor = decompress(
                 parse_content_encoding(content_encoding), encoding
             )
-            r = decompressor.send(self.body)
             return r
         else:
             if encoding is not None:
