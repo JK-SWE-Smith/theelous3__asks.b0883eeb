@@ -436,8 +436,6 @@ class Session(BaseSession):
         """
         Puts together the hostloc and current endpoint for use in request uri.
         """
-        if not self.base_location:
-            raise ValueError("No base_location set. Cannot construct url.")
 
         if path:
             path = self._normalise_last_slashes(path)
