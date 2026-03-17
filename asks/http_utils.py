@@ -19,7 +19,6 @@ def parse_content_encoding(content_encoding: str) -> [str]:
 
 @processor
 def decompress(compressions, encoding=None):
-    data = b""
     # https://tools.ietf.org/html/rfc7231
     # "If one or more encodings have been applied to a representation, the
     # sender that applied the encodings MUST generate a Content-Encoding
@@ -29,12 +28,13 @@ def decompress(compressions, encoding=None):
     decompressors = [
         decompress_one(compression) for compression in reversed(compressions)
     ]
-    if encoding:
-        decompressors.append(make_decoder_shim(encoding))
+    data = b""
     while True:
         data = yield data
         for decompressor in decompressors:
             data = decompressor.send(data)
+    if encoding:
+        decompressors.append(make_decoder_shim(encoding))
 
 
 # https://tools.ietf.org/html/rfc7230#section-4.2.1 - #section-4.2.3
