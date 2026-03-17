@@ -35,15 +35,8 @@ class BaseSession(metaclass=ABCMeta):
                 overwrite headers set by the headers arg.
             ssl_context (ssl.SSLContext): SSL context to use for https connections.
         """
-        if headers is not None:
-            self.headers = headers
-        else:
-            self.headers = {}
-
+        self.headers = headers
         self.ssl_context = ssl_context
-        self.encoding = None
-        self.source_address = None
-        self._cookie_tracker = None
 
     @property
     @abstractmethod
