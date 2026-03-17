@@ -11,38 +11,77 @@ class CookieTracker:
     """
 
     def __init__(self):
-        self.domain_dict = {}
+        """Initialize the CookieTracker with an empty cookie storage."""
+        self._cookies = {}  # Dictionary to store cookies by domain
 
     def get_additional_cookies(self, netloc, path):
-        netloc = netloc.replace("://www.", "://", 1)
-        return self._check_cookies(netloc + path)
+        """
+        Get cookies that should be sent with a request to the given netloc and path.
+        
+        Args:
+            netloc: The network location (domain) for the request
+            path: The path for the request
+            
+        Returns:
+            A list of Cookie objects that match the netloc and path
+        """
+        cookies_to_send = []
+        if netloc in self._cookies:
+            for cookie in self._cookies[netloc]:
+                # Check if cookie path matches (default to '/' if not specified)
+                cookie_path = getattr(cookie, 'path', '/')
+                if path.startswith(cookie_path):
+                    cookies_to_send.append(cookie)
+        return cookies_to_send
 
     def _store_cookies(self, response_obj):
-        for cookie in response_obj.cookies:
-            try:
-                self.domain_dict[cookie.host.lstrip()].append(cookie)
-            except KeyError:
-                self.domain_dict[cookie.host.lstrip()] = [cookie]
+        """
+        Store cookies from a response object.
+        
+        Args:
+            response_obj: The response object containing cookies to store
+        """
+        if hasattr(response_obj, 'cookies') and response_obj.cookies:
+            for cookie in response_obj.cookies:
+                # Get the host from the cookie
+                host = getattr(cookie, 'host', None)
+                if host:
+                    if host not in self._cookies:
+                        self._cookies[host] = []
+                    self._cookies[host].append(cookie)
 
     def _check_cookies(self, endpoint):
-        relevant_domains = []
-        domains = self.domain_dict.keys()
-
-        if domains:
-            paths = []
-            for path in endpoint.split("/"):
-                paths.append(path)
-                check_domain = "/".join(paths)
-                if check_domain in domains:
-                    relevant_domains.append(check_domain)
-        return self._get_cookies_to_send(relevant_domains)
+        """
+        Check if there are any stored cookies for the given endpoint.
+        
+        Args:
+            endpoint: The endpoint URL to check cookies for
+            
+        Returns:
+            True if cookies exist for the endpoint, False otherwise
+        """
+        # Extract netloc from endpoint
+        from urllib.parse import urlparse
+        parsed = urlparse(endpoint)
+        netloc = parsed.netloc
+        
+        return netloc in self._cookies and len(self._cookies[netloc]) > 0
 
     def _get_cookies_to_send(self, domain_list):
-        cookies_to_go = {}
+        """
+        Get all cookies to send for a list of domains.
+        
+        Args:
+            domain_list: A list of domains to get cookies for
+            
+        Returns:
+            A list of Cookie objects for all the specified domains
+        """
+        cookies = []
         for domain in domain_list:
-            for cookie_obj in self.domain_dict[domain]:
-                cookies_to_go[cookie_obj.name] = cookie_obj.value
-        return cookies_to_go
+            if domain in self._cookies:
+                cookies.extend(self._cookies[domain])
+        return cookies
 
 
 def parse_cookies(response, host):
