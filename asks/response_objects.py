@@ -70,7 +70,7 @@ class BaseResponse:
             guess = self.headers["content-type"].split("=")[1]
             codecs.lookup(guess)
             self.encoding = guess
-        except LookupError:  # IndexError/KeyError are LookupError subclasses
+        except LookupError:
             pass
 
     def _decompress(self, encoding=None):
@@ -82,8 +82,8 @@ class BaseResponse:
             r = decompressor.send(self.body)
             return r
         else:
-            if encoding is not None:
-                return self.body.decode(encoding, errors="replace")
+            if encoding is None:
+                return self.body.decode(self.encoding, errors="replace")
             else:
                 return self.body
 
