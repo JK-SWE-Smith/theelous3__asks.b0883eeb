@@ -19,7 +19,6 @@ def parse_content_encoding(content_encoding: str) -> [str]:
 
 @processor
 def decompress(compressions, encoding=None):
-    data = b""
     # https://tools.ietf.org/html/rfc7231
     # "If one or more encodings have been applied to a representation, the
     # sender that applied the encodings MUST generate a Content-Encoding
@@ -57,10 +56,10 @@ def decompress_one(compression):
 
 
 @processor
+@processor
 def make_decoder_shim(encoding):
     data = b""
-    decoder = codecs.getincrementaldecoder(encoding)(errors="replace")
+    decoder = codecs.getdecoder(encoding)
     while True:
         data = yield data
-        data = decoder.decode(data)
-    yield decoder.decode(b"", final=True)
+        data, _ = decoder(data)
