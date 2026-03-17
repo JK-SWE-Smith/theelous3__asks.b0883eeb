@@ -57,10 +57,10 @@ def decompress_one(compression):
 
 
 @processor
+@processor
 def make_decoder_shim(encoding):
     data = b""
-    decoder = codecs.getincrementaldecoder(encoding)(errors="replace")
+    decoder = codecs.getdecoder(encoding)
     while True:
         data = yield data
-        data = decoder.decode(data)
-    yield decoder.decode(b"", final=True)
+        data, _ = decoder(data)
