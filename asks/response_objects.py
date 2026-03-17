@@ -61,8 +61,9 @@ class BaseResponse:
             )
 
     def __repr__(self):
-        return "<{} {} {}>".format(
-            self.__class__.__name__, self.status_code, self.reason_phrase
+        """TODO: Implement this function"""
+        return "<Response [{} {}] for url: {}>".format(
+            self.status_code, self.reason_phrase, self.url
         )
 
     def _guess_encoding(self):
