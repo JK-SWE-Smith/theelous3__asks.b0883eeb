@@ -29,7 +29,7 @@ class BadHttpResponse(AsksException):
 
 class BadStatus(AsksException):
     def __init__(self, err, response, status_code=500):
-        super().__init__(err)
+        super().__init__()
         self.response = response
         self.status_code = status_code
 
